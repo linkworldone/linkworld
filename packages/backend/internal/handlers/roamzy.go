@@ -18,28 +18,7 @@ import (
 
 const roamzyResponseLimit = 2 << 20
 
-var roamzyCountrySlugPattern = regexp.MustCompile(`^[a-z0-9-]{1,80}package handlers
-
-import (
-	"bytes"
-	"context"
-	"encoding/json"
-	"io"
-	"net/http"
-	"net/url"
-	"os"
-	"regexp"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/gin-gonic/gin"
-)
-
-const roamzyResponseLimit = 2 << 20
-
-)
-
+var roamzyCountrySlugPattern = regexp.MustCompile(`^[a-z0-9-]{1,80}$`)
 type roamzyCacheEntry struct {
 	body []byte
 	status int
@@ -107,7 +86,8 @@ func roamzyProxy(c *gin.Context, method, path string, body []byte) {
 	}
 
 	cacheKey := method + ":" + target.String()
-	if method == http.MethodGet {
+	cacheable := method == http.MethodGet && (path == "/status" || path == "/catalog" || path == "/payment-options")
+	if cacheable {
 		if cached, status, ok := getRoamzyCache(cacheKey); ok {
 			c.Header("Cache-Control", "public, max-age=30")
 			c.Data(status, "application/json; charset=utf-8", cached)
@@ -147,7 +127,7 @@ func roamzyProxy(c *gin.Context, method, path string, body []byte) {
 		c.Data(resp.StatusCode, "application/json; charset=utf-8", data)
 		return
 	}
-	if method == http.MethodGet {
+	if cacheable {
 		c.Header("Cache-Control", "public, max-age=30")
 		setRoamzyCache(cacheKey, http.StatusOK, []byte(payload), time.Minute)
 	}
