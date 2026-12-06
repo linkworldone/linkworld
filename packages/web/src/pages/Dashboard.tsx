@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useAccount } from "wagmi";
 import { useTranslation } from "react-i18next";
-import { Wallet, CreditCard, History, AlertTriangle, type LucideIcon } from "lucide-react";
+import { Wallet, CreditCard, History, AlertTriangle, Globe, type LucideIcon } from "lucide-react";
 import { useUser } from "@/hooks/useUser";
 import { useDeposit } from "@/hooks/useDeposit";
 import { useTrafficCards } from "@/hooks/contracts";
@@ -11,7 +11,7 @@ import { AmountDisplay } from "@/components/shared/AmountDisplay";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function Dashboard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { address } = useAccount();
   const { data: user } = useUser(address);
@@ -26,6 +26,7 @@ export default function Dashboard() {
     { icon: Wallet, label: t("dashboard.quickDeposit"), path: "/deposit" },
     { icon: CreditCard, label: t("dashboard.quickCards"), path: "/cards" },
     { icon: History, label: t("dashboard.quickHistory"), path: "/billing" },
+    { icon: Globe, label: i18n.language.toLowerCase().startsWith("zh") ? "Roamzy 资费" : "Roamzy rates", path: "/roamzy" },
   ];
 
   return (
@@ -66,7 +67,7 @@ export default function Dashboard() {
       </Card>
 
       {/* 快捷入口（暖米白卡 + 金描线图标 + navy 文字） */}
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-2 gap-2.5">
         {quickActions.map((action) => {
           const Icon = action.icon;
           return (
