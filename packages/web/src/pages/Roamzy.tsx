@@ -21,6 +21,9 @@ export default function Roamzy() {
   const [country, setCountry] = useState("");
   const [mb, setMb] = useState("1024");
   const [estimate, setEstimate] = useState<RoamzyEstimate | null>(null);
+  const [payCode, setPayCode] = useState("");
+  const [topup, setTopup] = useState("20");
+  const [demoOrder, setDemoOrder] = useState<{ id: string; paid: boolean } | null>(null);
   const [loading, setLoading] = useState(true);
   const [estimating, setEstimating] = useState(false);
   const [error, setError] = useState("");
@@ -40,6 +43,8 @@ export default function Roamzy() {
       setCatalog(nextCatalog);
       setPayments(nextPayments);
       setCountry((current) => current || nextCatalog.countries?.[0]?.slug || "");
+      setPayCode((current) => current || nextPayments.options?.[0]?.code || "");
+      setTopup((current) => current === "20" ? String(nextPayments.minimum_usdt ?? 20) : current);
     } catch (e) {
       setError(e instanceof Error ? e.message : (zh ? "暂时无法加载 Roamzy 数据" : "Could not load Roamzy data"));
     } finally {
@@ -67,6 +72,16 @@ export default function Roamzy() {
     } finally {
       setEstimating(false);
     }
+  }
+
+  function createDemoOrder() {
+    const amount = Number(topup);
+    if (!payCode || !Number.isFinite(amount) || amount < minTopup) {
+      setError(zh ? "演示金额不能低于 " + minTopup + " USDT，并请选择支付网络" : "Choose a payment network and enter at least " + minTopup + " USDT");
+      return;
+    }
+    setError("");
+    setDemoOrder({ id: "demo-" + window.crypto.randomUUID().slice(0, 8), paid: false });
   }
 
   const selected = countries.find((item) => item.slug === country);
@@ -196,6 +211,59 @@ export default function Roamzy() {
               ? "LinkWorld 当前的 Arbitrum Sepolia 测试币不能直接支付 Roamzy 的真实订单。此演示不会创建订单或扣款。"
               : "LinkWorld's current Arbitrum Sepolia test tokens cannot pay for a real Roamzy order. This demo does not create orders or charge you."}
           </p>
+          <div className="space-y-3 border-t border-border pt-3">
+            <label className="block space-y-1.5 text-sm">
+              <span>{zh ? "演示支付网络" : "Demo payment network"}</span>
+              <select
+                value={payCode}
+                onChange={(event) => setPayCode(event.target.value)}
+                className="w-full rounded-md border border-border bg-background px-3 py-2"
+              >
+                {(payments?.options ?? []).map((option) => (
+                  <option key={option.code} value={option.code}>
+                    {option.display || option.stablecoin + " · " + option.network}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1.5 text-sm">
+              <span>{zh ? "模拟充值金额（USDT）" : "Demo top-up amount (USDT)"}</span>
+              <input
+                type="number"
+                min={minTopup}
+                step="1"
+                value={topup}
+                onChange={(event) => setTopup(event.target.value)}
+                className="w-full rounded-md border border-border bg-background px-3 py-2"
+              />
+              <span className="block text-xs text-text-secondary">
+                {zh ? "演示校验最低金额：" + minTopup + " USDT" : "Demo validates the provider's current minimum: " + minTopup + " USDT"}
+              </span>
+            </label>
+            <Button onClick={createDemoOrder} disabled={loading || !payments?.options?.length}>
+              {zh ? "创建模拟订单" : "Create demo order"}
+            </Button>
+            {demoOrder && (
+              <div className="rounded-md bg-brand-royal/5 p-3 space-y-2" role="status">
+                <div className="font-semibold">
+                  {zh ? "演示订单已创建" : "Demo order created"}
+                </div>
+                <div className="text-xs text-text-secondary">
+                  {zh ? "演示编号" : "Demo reference"}: {demoOrder.id}
+                </div>
+                <p className="text-xs text-text-secondary">
+                  {demoOrder.paid
+                    ? (zh ? "模拟流程完成。没有发送付款，也没有开通 eSIM。" : "Demo flow completed. No payment was sent and no eSIM was activated.")
+                    : (zh ? "这是本地演示状态，不是 Roamzy 真实订单或付款请求。" : "This is local demo state, not a real Roamzy order or payment request.")}
+                </p>
+                {!demoOrder.paid && (
+                  <Button variant="outline" size="sm" onClick={() => setDemoOrder({ ...demoOrder, paid: true })}>
+                    {zh ? "模拟付款完成" : "Simulate payment confirmation"}
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
           <a
             href="https://roamzy.io/mcp-server"
             target="_blank"
