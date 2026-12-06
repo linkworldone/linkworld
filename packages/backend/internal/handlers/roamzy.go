@@ -18,27 +18,7 @@ import (
 
 const roamzyResponseLimit = 2 << 20
 
-var roamzyCountrySlugPattern = regexp.MustCompile(`^[a-z0-9-]{1,80}package handlers
-
-import (
-	"bytes"
-	"context"
-	"encoding/json"
-	"io"
-	"net/http"
-	"net/url"
-	"os"
-	"regexp"
-	"strings"
-	"sync"
-	"time"
-
-	"github.com/gin-gonic/gin"
-)
-
-const roamzyResponseLimit = 2 << 20
-
-)
+var roamzyCountrySlugPattern = regexp.MustCompile(`^[a-z0-9-]{1,80}$`)
 
 type roamzyCacheEntry struct {
 	body      []byte
@@ -190,3 +170,4 @@ func setRoamzyCache(key string, status int, body []byte, ttl time.Duration) {
 	}
 	roamzyCache.items[key] = roamzyCacheEntry{body: append([]byte(nil), body...), status: status, expiresAt: now.Add(ttl)}
 }
+
