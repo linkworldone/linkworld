@@ -42,7 +42,7 @@ This is an initial experiment, not our final model. We are exploring a more usef
 
 The demo also includes a **Roamzy eSIM rate and checkout simulation** at [LinkWorld / Roamzy](https://186.244.215.115/roamzy). It reads live country coverage, usage rates, estimates, and currently available payment networks from Roamzy through the LinkWorld backend.
 
-The checkout is intentionally simulated: creating a demo order and confirming its simulated payment do **not** call Roamzy's order endpoint, connect a wallet, send a transaction, create an invoice, or activate an eSIM. Roamzy's public MCP/API documentation describes order creation as a real eSIM and payment-invoice operation; it does not document a sandbox order mode. LinkWorld will keep real ordering disabled until a safe, per-user account and payment flow is designed and explicitly enabled.
+The checkout is intentionally simulated in the browser and is not persisted: creating a demo order and confirming its simulated payment do **not** call Roamzy's order endpoint, connect a wallet, send a transaction, create an invoice, or activate an eSIM. Roamzy's public MCP/API documentation describes order creation as a real eSIM and payment-invoice operation; it does not document a sandbox order mode. LinkWorld will keep real ordering disabled until a safe, per-user account and payment flow is designed and explicitly enabled.
 
 The Roamzy demo is separate from LinkWorld's Arbitrum Sepolia MockUSDT deposit prototype. Arbitrum Sepolia test tokens cannot pay for Roamzy's real orders.
 
