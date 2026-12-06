@@ -42,7 +42,6 @@ export default function Roamzy() {
       setStatus(nextStatus);
       setCatalog(nextCatalog);
       setPayments(nextPayments);
-      setCountry((current) => current || nextCatalog.countries?.[0]?.slug || "");
       setPayCode((current) => current || nextPayments.options?.[0]?.code || "");
       setTopup((current) => current === "20" ? String(nextPayments.minimum_usdt ?? 20) : current);
     } catch (e) {
@@ -148,6 +147,7 @@ export default function Roamzy() {
                   onChange={(event) => { setCountry(event.target.value); setEstimate(null); }}
                   className="w-full rounded-md border border-border bg-background px-3 py-2"
                 >
+                  <option value="" disabled>{zh ? "请选择目的地" : "Select a destination"}</option>
                   {countries.map((item) => (
                     <option key={item.slug} value={item.slug}>{item.flag ? `${item.flag} ` : ""}{item.name}</option>
                   ))}
@@ -281,3 +281,4 @@ export default function Roamzy() {
     </main>
   );
 }
+
