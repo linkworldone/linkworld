@@ -23,7 +23,7 @@ export default function Roamzy() {
   const [estimate, setEstimate] = useState<RoamzyEstimate | null>(null);
   const [payCode, setPayCode] = useState("");
   const [topup, setTopup] = useState("20");
-  const [demoOrder, setDemoOrder] = useState<{ id: string; paid: boolean } | null>(null);
+  const [demoOrder, setDemoOrder] = useState<{ id: string; paid: boolean; country: string; amount: number; payment: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [estimating, setEstimating] = useState(false);
   const [error, setError] = useState("");
@@ -76,12 +76,12 @@ export default function Roamzy() {
 
   function createDemoOrder() {
     const amount = Number(topup);
-    if (!payCode || !Number.isFinite(amount) || amount < minTopup) {
+    if (!country || !payCode || !Number.isFinite(amount) || amount < minTopup) {
       setError(zh ? "演示金额不能低于 " + minTopup + " USDT，并请选择支付网络" : "Choose a payment network and enter at least " + minTopup + " USDT");
       return;
     }
     setError("");
-    setDemoOrder({ id: "demo-" + window.crypto.randomUUID().slice(0, 8), paid: false });
+    setDemoOrder({ id: "demo-" + window.crypto.randomUUID().slice(0, 8), paid: false, country: selected?.name ?? country, amount, payment: payments?.options.find((option) => option.code === payCode)?.display || payCode });
   }
 
   const selected = countries.find((item) => item.slug === country);
@@ -240,7 +240,7 @@ export default function Roamzy() {
                 {zh ? "演示校验最低金额：" + minTopup + " USDT" : "Demo validates the provider's current minimum: " + minTopup + " USDT"}
               </span>
             </label>
-            <Button onClick={createDemoOrder} disabled={loading || !payments?.options?.length}>
+            <Button onClick={createDemoOrder} disabled={loading || !country || !payments?.options?.length}>
               {zh ? "创建模拟订单" : "Create demo order"}
             </Button>
             {demoOrder && (
@@ -249,7 +249,9 @@ export default function Roamzy() {
                   {zh ? "演示订单已创建" : "Demo order created"}
                 </div>
                 <div className="text-xs text-text-secondary">
-                  {zh ? "演示编号" : "Demo reference"}: {demoOrder.id}
+                  {zh ? "演示编号" : "Demo reference"}: {demoOrder.id}<br />
+                  {zh ? "目的地" : "Destination"}: {demoOrder.country}<br />
+                  {zh ? "充值" : "Top-up"}: {demoOrder.amount} USDT · {demoOrder.payment}
                 </div>
                 <p className="text-xs text-text-secondary">
                   {demoOrder.paid
