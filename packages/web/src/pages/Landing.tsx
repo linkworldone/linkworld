@@ -9,7 +9,7 @@ import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useUser } from "@/hooks/useUser";
 
 export default function Landing() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { address, isConnected } = useAccount();
   const { data: user, isLoading } = useUser(address);
@@ -47,8 +47,8 @@ export default function Landing() {
           {t("landing.subtitle")}
         </p>
         <ConnectButton label={t("common.getStarted")} />
-        <button className="mt-3 text-sm text-text-secondary border border-border rounded-xl px-12 py-3 w-full max-w-[280px]">
-          {t("common.learnMore")}
+        <button onClick={() => navigate("/roamzy")} className="mt-3 text-sm text-text-secondary border border-border rounded-xl px-12 py-3 w-full max-w-[280px]">
+          {i18n.language.toLowerCase().startsWith("zh") ? "查看 Roamzy 实时资费" : "Explore Roamzy live rates"}
         </button>
       </div>
 
