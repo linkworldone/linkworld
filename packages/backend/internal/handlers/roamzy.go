@@ -18,10 +18,31 @@ import (
 
 const roamzyResponseLimit = 2 << 20
 
-var roamzyCountrySlugPattern = regexp.MustCompile(`^[a-z0-9-]{1,80}$`)
+var roamzyCountrySlugPattern = regexp.MustCompile(`^[a-z0-9-]{1,80}package handlers
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/gin-gonic/gin"
+)
+
+const roamzyResponseLimit = 2 << 20
+
+)
+
 type roamzyCacheEntry struct {
-	body []byte
-	status int
+	body      []byte
+	status    int
 	expiresAt time.Time
 }
 
