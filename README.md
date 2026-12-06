@@ -1,80 +1,97 @@
 # LinkWorld
 
-### Borderless connectivity, built around people who move across borders.
+### Connectivity for people who cross borders.
 
-LinkWorld is an early-stage project exploring a simpler way to connect telecom operators with Web3 users, frequent travelers, and people who need reliable connectivity across countries.
+LinkWorld is an early-stage project building a simpler way to discover and access mobile connectivity across countries. We are developing the platform for Web3 users, frequent travelers, and anyone who needs dependable service on the move.
 
-Our long-term goal is a platform where users can discover regional mobile plans, connect with operators, and pay only for the connectivity they use. We believe communication should be easy to access and every payment should bring real value.
+Our direction is to connect users with telecom operators through flexible regional plans, with clear pricing and a practical way to access data when it is needed. We are currently in discussions with operators about plan availability and fulfilment. Our intended product is operator-backed data cards that can be issued to users; coverage and fulfilment will depend on the partners and regions available.
 
-> **Project status:** LinkWorld is an early prototype. The demo currently runs on Arbitrum Sepolia and uses test assets. It does not provide real mobile connectivity or commercial eSIM/SIM service yet.
+> **Current status:** LinkWorld is a prototype. The public app uses Arbitrum Sepolia testnet assets. It does not currently activate a commercial SIM/eSIM or provide real mobile data.
 
-## Demo
+## Try the demo
 
-[Open the LinkWorld demo](https://186.244.215.115/)
+[Open LinkWorld](https://186.244.215.115/)
 
-The demo uses the **Arbitrum Sepolia testnet**. Please do not use mainnet assets.
+The app currently demonstrates two separate experiences:
 
-## Try the testnet demo
+- **LinkWorld testnet flow:** connect a wallet on Arbitrum Sepolia, register, and explore the MockUSDT deposit and connectivity-card prototype.
+- **Roamzy data explorer:** view live provider data, compare usage rates, estimate costs, and try a clearly labelled browser-only checkout simulation.
 
-1. Install and unlock MetaMask, then connect a wallet.
-2. Switch MetaMask to **Arbitrum Sepolia** (chain ID `421614`).
-3. Make sure the wallet has enough **Arbitrum Sepolia ETH** to pay transaction fees. Sepolia ETH on Ethereum's Sepolia network is a different network; bridge it to Arbitrum Sepolia if needed. Test ETH has no intended real-world value.
-4. The deposit flow uses the project's **MockUSDT** test token. To request MockUSDT, email [linkworldone@outlook.com](mailto:linkworldone@outlook.com) and include your **public wallet address**. Never send a seed phrase, private key, password, or recovery code.
-5. Choose a deposit tier and review every MetaMask transaction carefully. The demo's intended test flow is to approve the required USDT amount, then deposit.
+These are prototypes. Test tokens have no intended real-world value, and the checkout simulation does not purchase or activate service.
 
-### If approval succeeds but deposit fails
+## What works in the demo
 
-A successful approval and a successful deposit are separate transactions. If the deposit transaction fails:
+### Arbitrum Sepolia prototype
 
-- Check that MetaMask is still on Arbitrum Sepolia and that the wallet is registered in the demo.
-- Read the error shown in MetaMask before retrying.
-- If MetaMask reports that the maximum fee is below the block's base fee, use MetaMask's suggested fee or refresh the estimate. As a troubleshooting example, a maximum fee **above 0.025 Gwei** may help when the current base fee is near that value. Network fees change; this is not a guaranteed or permanent setting.
-- Keep the priority fee at or below the maximum fee, and review the token approval amount before confirming. It should match the amount you intend to deposit; do not approve an unexpectedly large amount.
-- If the transaction still fails, send the team the public transaction hash and error message. Never share wallet secrets.
+- Connect a wallet using MetaMask and interact with the app on **Arbitrum Sepolia** (chain ID `421614`).
+- Explore the test registration and deposit flow using the project's **MockUSDT** token.
+- The current concept uses deposit tiers of **10, 20, 50, and 100 MockUSDT**. The product experiment explores **10 USDT for one one-day unlimited-data card**, with a choice of supported destination.
+- View the app's connectivity-card and account flows as testnet prototypes.
 
-## Current test deposit model
+To request MockUSDT, email [linkworldone@outlook.com](mailto:linkworldone@outlook.com) with your **public wallet address**. Never send a seed phrase, private key, password, or recovery code.
 
-For this testnet prototype, the intended deposit tiers are **10, 20, 50, and 100 MockUSDT**. The current product concept is **10 USDT for one unlimited-data eSIM/SIM usage card for one day**, with a choice of supported country or region. Availability in the demo is for product testing only; no real connectivity is delivered yet.
+You will also need **Arbitrum Sepolia ETH** for testnet transaction fees. Ethereum Sepolia ETH is on a different network and cannot be used directly for Arbitrum Sepolia transactions. Do not use mainnet assets in this demo.
 
-This is an initial experiment, not our final model. We are exploring a more useful platform that connects operators and users, and eventually offers Web3 users and frequent travelers flexible, pay-later connectivity and communication plans—with transparent pricing and less wasted spend.
+### Roamzy API integration
 
-## Roamzy integration demo
+The [Roamzy explorer](https://186.244.215.115/roamzy) connects to Roamzy's public API through LinkWorld's Go backend. It currently reads:
 
-The demo also includes a **Roamzy eSIM rate and checkout simulation** at [LinkWorld / Roamzy](https://186.244.215.115/roamzy). It reads live country coverage, usage rates, estimates, and currently available payment networks from Roamzy through the LinkWorld backend.
+- Service status
+- Country and region catalog, including coverage and usage rates
+- Available payment networks and the provider's minimum top-up
+- Country-specific details
+- Indicative cost estimates for a selected destination and data volume
 
-The checkout is intentionally simulated in the browser and is not persisted: creating a demo order and confirming its simulated payment do **not** call Roamzy's order endpoint, connect a wallet, send a transaction, create an invoice, or activate an eSIM. Roamzy's public MCP/API documentation describes order creation as a real eSIM and payment-invoice operation; it does not document a sandbox order mode. LinkWorld will keep real ordering disabled until a safe, per-user account and payment flow is designed and explicitly enabled.
+The LinkWorld backend exposes these read and estimate routes:
 
-The Roamzy demo is separate from LinkWorld's Arbitrum Sepolia MockUSDT deposit prototype. Arbitrum Sepolia test tokens cannot pay for Roamzy's real orders.
+- `GET /api/roamzy/status`
+- `GET /api/roamzy/countries`
+- `GET /api/roamzy/payment-options`
+- `GET /api/roamzy/countries/:slug`
+- `POST /api/roamzy/estimate`
 
-## What we are building
+The checkout on this page is a **local browser simulation only**. It does not call Roamzy's order-creation endpoint, connect a wallet, send a payment, create an invoice, or activate an eSIM. The displayed payment options are provider information; LinkWorld does not currently process those payments. Roamzy's public API describes order creation as a real order and payment-invoice operation, and does not document a sandbox order mode. Real ordering remains disabled while we design and validate a safe operator, account, and payment flow.
 
-- A wallet-connected interface for discovering and managing connectivity services
-- A way for telecom operators to list and serve users across borders
-- On-chain payment and digital service entitlement experiments
-- A foundation for flexible regional data and communication plans
+Roamzy is an API integration for live information; it is separate from the Arbitrum Sepolia MockUSDT prototype. Testnet assets cannot pay for Roamzy orders.
+
+## Working with telecom operators
+
+We are currently engaging with telecom operators to understand plan inventory, regional coverage, pricing, and fulfilment. Our goal is to make connectivity available through operator-backed data cards, with clear information about where each plan works and how long it lasts.
+
+Operator integrations and real-world card delivery are still in progress. We will announce supported operators, destinations, and fulfilment details when those flows are ready. If you represent an operator or connectivity provider, we would be glad to hear from you.
+
+## If an Arbitrum Sepolia deposit fails
+
+Approval and deposit are separate transactions. If approval succeeds but the deposit fails:
+
+- Confirm MetaMask is on Arbitrum Sepolia and the wallet has completed the app's test registration.
+- Read the wallet's error before retrying.
+- If MetaMask says the maximum fee is below the block base fee, refresh the fee estimate or use the wallet's suggested fee. Network fees change; no fixed fee setting is guaranteed.
+- Review the approval amount and only approve the amount you intend to deposit.
+- If the problem continues, send the team the public transaction hash and error message. Never share wallet secrets.
 
 ## Technology
 
 - **Frontend:** React, TypeScript, Vite
-- **Wallet and chain integration:** wagmi, RainbowKit, viem
+- **Wallet integration:** wagmi, RainbowKit, viem
 - **Backend:** Go, Gin, GORM; SQLite and PostgreSQL support
 - **Smart contracts:** Solidity, Hardhat, OpenZeppelin
-- **Network:** Arbitrum Sepolia for the public test demo
+- **Test network:** Arbitrum Sepolia
 
-## Development status
+## What's next
 
-LinkWorld is at an early testing stage. The demo is useful for exploring the interface and testnet transaction flow, but it should not be treated as a production service. Contract addresses, test token availability, and network conditions may change as development continues.
+Our immediate work is focused on operator conversations, validating coverage and plan fulfilment, and shaping a purchase experience that is clear about price, destination, and service duration. Longer term, we want to explore flexible connectivity plans—including pay-later options—so users can stay connected across borders without paying for more than they need.
+
+LinkWorld is at an early stage, and we are learning from every test and conversation. Suggestions, issue reports, operator introductions, and partnership inquiries are very welcome.
 
 ## Contact
-
-Questions, feedback, operator partnerships, and tester feedback are welcome:
 
 - **Email:** [linkworldone@outlook.com](mailto:linkworldone@outlook.com)
 - **X:** [@Mandyzix](https://x.com/Mandyzix)
 - **Telegram:** [@linkworldteam](https://t.me/linkworldteam)
 
-We're just getting started. Thank you for trusting us, trying the demo, and helping us improve. If you have an idea, find a problem, or want to work with us, please reach out.
+Thank you for trying LinkWorld and helping us improve.
 
 ---
 
-*LinkWorld is an experimental project. Testnet tokens are not real money, and the demo does not guarantee mobile service, coverage, or commercial availability.*
+*LinkWorld is an experimental project. The demo uses testnet tokens and does not guarantee real mobile coverage, eSIM/SIM activation, or commercial availability.*
