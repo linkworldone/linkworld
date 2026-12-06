@@ -211,6 +211,8 @@ func main() {
 		AllowCredentials: true,
 	}))
 
+	handlers.RegisterRoamzyRoutes(r)
+
 	// --- 公开读端点（无需鉴权，design §6.6）---
 	r.POST("/api/register", walletAuth("register"), handler.Register)
 	r.GET("/api/user/:wallet", handler.GetUser)
